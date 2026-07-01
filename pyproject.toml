@@ -1,0 +1,11 @@
+[project]
+name = "oraculo-crypto"
+version = "0.1.0"
+description = "Oraculo de mercado cripto para Vercel"
+requires-python = ">=3.12"
+dependencies = [
+    "aiohttp==3.11.11"
+]
+
+[tool.vercel]
+entrypoint = "api.oracle:handler"
