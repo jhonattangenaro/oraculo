@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Oráculo del Mercado Crypto - Cloud Pro</title>
+    <style>
+        body { background-color: #121214; color: #ffffff; font-family: sans-serif; margin: 20px; }
+        h1 { text-align: center; color: #f0b90b; }
+        
+        .dashboard { display: flex; gap: 20px; justify-content: space-between; margin-top: 20px; }
+        .panel { flex: 1; background-color: #1a1a1e; padding: 15px; border-radius: 8px; border: 1px solid #29292e; }
+        
+        .panel-long h2 { color: #00ff88; border-bottom: 2px solid #00ff88; padding-bottom: 5px; }
+        .panel-short h2 { color: #ff3b3b; border-bottom: 2px solid #ff3b3b; padding-bottom: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #29292e; font-size: 14px; }
+        th { background-color: #121214; color: #8f929d; }
+        
+        .shock-long { color: #00ff88; font-weight: bold; }
+        .shock-short { color: #ff3b3b; font-weight: bold; }
+        .stars { color: #f0b90b; font-size: 16px; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <h1>🔮 Oráculo del Mercado Crypto</h1>
+    
+    <div class="dashboard">
+        <div class="panel panel-long">
+            <h2>🟢 Posibles LONGs (Muros de Compra)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ticker</th>
+                        <th>Probabilidad</th>
+                        <th>Distancia %</th>
+                        <th>Punto Shock</th>
+                        <th>Stop Loss</th>
+                        <th>Target</th>
+                    </tr>
+                </thead>
+                <tbody id="longs-table-body">
+                    <tr><td colspan="6" style="text-align:center; color:#8f929d;">Cargando oráculo...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel panel-short">
+            <h2>🔴 Posibles SHORTs (Muros de Venta)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ticker</th>
+                        <th>Probabilidad</th>
+                        <th>Distancia %</th>
+                        <th>Punto Shock</th>
+                        <th>Stop Loss</th>
+                        <th>Target</th>
+                    </tr>
+                </thead>
+                <tbody id="shorts-table-body">
+                    <tr><td colspan="6" style="text-align:center; color:#8f929d;">Cargando oráculo...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function updateOracleData() {
+            try {
+                const response = await fetch('/api/oracle');
+                const data = await response.json();
+                
+                const longsBody = document.getElementById('longs-table-body');
+                const shortsBody = document.getElementById('shorts-table-body');
+                
+                longsBody.innerHTML = '';
+                shortsBody.innerHTML = '';
+
+                // Inyectar LONGs
+                data.longs.forEach(coin => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><b>${coin.ticker}</b></td>
+                        <td>${getStarsHTML(coin.distance)}</td>
+                        <td>${coin.distance.toFixed(2)}%</td>
+                        <td class="shock-long">${coin.shock_point}</td>
+                        <td>${coin.stop_loss}</td>
+                        <td>${coin.target}</td>
+                    `;
+                    longsBody.appendChild(row);
+                });
+
+                // Inyectar SHORTs
+                data.shorts.forEach(coin => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><b>${coin.ticker}</b></td>
+                        <td>${getStarsHTML(coin.distance)}</td>
+                        <td>${coin.distance.toFixed(2)}%</td>
+                        <td class="shock-short">${coin.shock_point}</td>
+                        <td>${coin.stop_loss}</td>
+                        <td>${coin.target}</td>
+                    `;
+                    shortsBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error al actualizar datos:', error);
+            }
+        }
+
+        function getStarsHTML(distance) {
+            if (distance <= 0.20) return '<span class="stars">⭐⭐⭐</span>';
+            if (distance <= 0.60) return '<span class="stars">⭐⭐</span>';
+            return '<span class="stars">⭐</span>';
+        }
+
+        // Llamada inmediata inicial al abrir
+        updateOracleData();
+
+        // CONFIGURACIÓN: Refrescar la API de la nube cada 1 minuto (60000 ms)
+        setInterval(updateOracleData, 60000);
+    </script>
+</body>
+</html>
